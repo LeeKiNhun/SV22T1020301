@@ -1,0 +1,84 @@
+﻿@model SV22T1020301.Models.Partner.Customer
+
+@{    
+    var avatar = string.IsNullOrWhiteSpace(Model.Photo)
+        ? Url.Content("~/images/default-avatar.png")
+        : Url.Content("~/images/" + Model.Photo);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" />
+}
+
+<div class="profile-page">
+    <div class="profile-shell">
+        <div class="profile-card">
+            <h2 class="mb-4">Thông tin cá nhân</h2>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success profile-alert">
+                    @TempData["SuccessMessage"]
+                </div>
+            }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+            <div class="profile-card-body">
+                <div class="profile-grid">
+                    <aside class="profile-sidebar">
+                        <div class="profile-avatar-wrap">
+                            <div class="profile-avatar-box">
+                                <img src="@avatar" alt="Avatar" />
+                            </div>
+                        </div>
+                        
+                        <div class="profile-actions">
+                            <a asp-action="Edit" class="btn btn-profile-primary">Chỉnh sửa hồ sơ</a>
+                            <a asp-action="ChangePassword" class="btn btn-profile-outline">Đổi mật khẩu</a>
+                        </div>
+                    </aside>
+
+                    <section class="profile-content">
+                        <div class="profile-section">
+                            <div class="profile-section-title">Thông tin tài khoản</div>
+
+                            <div class="profile-form-grid">
+                                <div class="profile-field">
+                                    <label class="profile-label">Mã khách hàng</label>
+                                    <div class="profile-display">@Model.CustomerID</div>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label class="profile-label">Tên khách hàng</label>
+                                    <div class="profile-display">@Model.CustomerName</div>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label class="profile-label">Tên liên hệ</label>
+                                    <div class="profile-display">@Model.ContactName</div>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label class="profile-label">Email</label>
+                                    <div class="profile-display">@Model.Email</div>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label class="profile-label">Điện thoại</label>
+                                    <div class="profile-display">@Model.Phone</div>
+                                </div>
+
+                                <div class="profile-field">
+                                    <label class="profile-label">Tỉnh/Thành</label>
+                                    <div class="profile-display">@Model.Province</div>
+                                </div>
+
+                                <div class="profile-field full">
+                                    <label class="profile-label">Địa chỉ</label>
+                                    <div class="profile-display">@Model.Address</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

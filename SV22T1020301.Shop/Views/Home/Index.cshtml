@@ -1,0 +1,87 @@
+﻿@model IEnumerable<SV22T1020301.Models.Catalog.Product>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var products = Model?.Take(8).ToList() ?? new List<SV22T1020301.Models.Catalog.Product>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" />
+}
+
+<div class="home-page">
+    <section class="hero-section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-brand-row">
+                    <span class="hero-brand">NHUNGLE</span>
+                    <span class="hero-brand-sub">lmao store</span>
+                </div>
+
+                <p class="hero-subtitle">Bộ sưu tập mới</p>
+                <h1 class="hero-title">Ưu đãi lên đến 50%</h1>
+                <p class="hero-desc">
+                    Khám phá các sản phẩm nổi bật với phong cách hiện đại, trẻ trung và giá tốt.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="~/Product" class="btn btn-shop-now">Mua ngay</a>
+                    <a href="~/Product" class="btn btn-outline-dark btn-view-all">Xem sản phẩm</a>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <img src="~/images/products/banner.jpg" alt="Banner thời trang" />
+            </div>
+        </div>
+    </section>
+
+    <section class="home-search-bar">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Tìm kiếm sản phẩm yêu thích..." />
+        </div>
+    </section>
+
+    <section class="featured-section">
+        <div class="section-header">
+            <h2>Sản phẩm nổi bật</h2>
+            <a href="~/Product" class="view-more-link">Xem tất cả</a>
+        </div>
+
+        @if (products.Any())
+        {
+            <div class="product-grid">
+                @foreach (var item in products)
+                {
+                    var photo = string.IsNullOrWhiteSpace(item.Photo)
+                        ? Url.Content("~/images/banner.jpg")
+                        : Url.Content("~/images/products/" + item.Photo);
+
+                    <div class="product-card">
+                        <a href="~/Product/Details/@item.ProductID" class="product-thumb">
+                            <img src="@(string.IsNullOrWhiteSpace(item.Photo) ? Url.Content("~/images/products/default.jpg") : Url.Content("~/images/products/" + item.Photo))"
+                                 class="product-thumb"
+                                 alt="@item.ProductName"
+                                 onerror="this.onerror=null;this.src='@Url.Content("~/images/products/default.jpg")';" />
+                        </a>
+
+                        <div class="product-info">
+                            <div class="product-category">Sản phẩm</div>
+                            <a href="~/Product/Details/@item.ProductID" class="product-name">
+                                @item.ProductName
+                            </a>
+                            <div class="product-price">@item.Price.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="home-empty-box">
+                Chưa có sản phẩm để hiển thị.
+            </div>
+        }
+    </section>
+</div>

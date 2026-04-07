@@ -1,0 +1,46 @@
+﻿@model SV22T1020301.Models.Catalog.ProductAttribute
+
+@{
+    ViewBag.Title = "Xóa thuộc tính";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-danger card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0 text-danger">
+                    <i class="bi bi-trash me-2"></i>
+                    Xóa thuộc tính
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form method="post" asp-action="DeleteAttributeConfirm">
+                    <input type="hidden" name="attributeID" value="@Model.AttributeID" />
+                    <input type="hidden" name="productID" value="@Model.ProductID" />
+
+                    <div class="alert alert-warning">
+                        Bạn có chắc chắn muốn xóa thuộc tính này không?
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên thuộc tính</label>
+                        <input class="form-control" value="@Model.AttributeName" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Giá trị</label>
+                        <input class="form-control" value="@Model.AttributeValue" readonly />
+                    </div>
+
+                    <div class="text-end">
+                        <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary">Quay lại</a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Xóa thuộc tính
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,413 @@
+﻿@model SV22T1020301.Shop.Models.ViewModels.ProductSearchViewModel
+@using System.Linq
+
+@{
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product.css" asp-append-version="true" />
+}
+
+<div class="product-page">
+    <div class="page-head">
+        <h2>Danh mục mặt hàng</h2>
+    </div>
+
+    <div class="card search-card mb-4">
+        <div class="card-body">
+            <form id="formSearch" method="get" action="~/Product/Index">
+                <div class="search-toolbar">
+                    <div class="search-item search-item-category">
+                        <label class="form-label">Loại hàng</label>
+                        <select class="form-select" name="CategoryID">
+                            <option value="0">-- Tất cả --</option>
+                            @foreach (var item in Model.Categories)
+                            {
+                                if (item.CategoryID == Model.SearchInput.CategoryID)
+                                {
+                                    <option value="@item.CategoryID" selected>@item.CategoryName</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.CategoryID">@item.CategoryName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="search-item search-item-supplier">
+                        <label class="form-label">Nhà cung cấp</label>
+                        <select class="form-select" name="SupplierID">
+                            <option value="0">-- Tất cả --</option>
+                            @foreach (var item in Model.Suppliers)
+                            {
+                                if (item.SupplierID == Model.SearchInput.SupplierID)
+                                {
+                                    <option value="@item.SupplierID" selected>@item.SupplierName</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.SupplierID">@item.SupplierName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="search-item search-item-price">
+                        <label class="form-label">Khoảng giá</label>
+                        <div class="input-group price-range-group">
+                            <input type="text"
+                                   name="MinPrice"
+                                   class="form-control money-input"
+                                   placeholder="Từ"
+                                   value="@(Model.SearchInput.MinPrice == 0 ? "" : Model.SearchInput.MinPrice)" />
+                            <span class="input-group-text">-</span>
+                            <input type="text"
+                                   name="MaxPrice"
+                                   class="form-control money-input"
+                                   placeholder="Đến"
+                                   value="@(Model.SearchInput.MaxPrice == 0 ? "" : Model.SearchInput.MaxPrice)" />
+                        </div>
+                    </div>
+
+                    <div class="search-item search-item-keyword">
+                        <label class="form-label">Tên mặt hàng</label>
+                        <div class="input-group keyword-group">
+                            <input type="text"
+                                   name="SearchValue"
+                                   class="form-control"
+                                   placeholder="Tên mặt hàng..."
+                                   value="@Model.SearchInput.SearchValue"
+                                   autofocus />
+                            <button type="submit" class="btn btn-search">
+                                <i class="bi bi-search me-1"></i>
+                                Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" name="Page" value="1" />
+                <input type="hidden" name="PageSize" value="@Model.SearchInput.PageSize" />
+                <input type="hidden" name="SortBy" id="sortByInput" value="@Model.SearchInput.SortBy" />
+            </form>
+        </div>
+    </div>
+
+    <div class="product-toolbar">
+        <div class="result-count">
+            Tìm thấy <strong>@Model.SearchResult.RowCount</strong> mặt hàng
+        </div>
+
+        <div class="sort-controls">
+            <span class="sort-label">
+                <i class="bi bi-sort-down"></i> Sắp xếp:
+            </span>
+
+            <button type="button"
+                    class="btn-sort @(Model.SearchInput.SortBy == "price_asc" ? "active" : "")"
+                    onclick="applySorting('price_asc')">
+                <i class="bi bi-sort-numeric-down"></i>
+                Giá tăng dần
+            </button>
+
+            <button type="button"
+                    class="btn-sort @(Model.SearchInput.SortBy == "price_desc" ? "active" : "")"
+                    onclick="applySorting('price_desc')">
+                <i class="bi bi-sort-numeric-down-alt"></i>
+                Giá giảm dần
+            </button>
+
+            <button type="button"
+                    class="btn-sort @(Model.SearchInput.SortBy == "name_asc" ? "active" : "")"
+                    onclick="applySorting('name_asc')">
+                <i class="bi bi-sort-alpha-down"></i>
+                Tên A-Z
+            </button>
+
+            <button type="button"
+                    class="btn-sort @(Model.SearchInput.SortBy == "name_desc" ? "active" : "")"
+                    onclick="applySorting('name_desc')">
+                <i class="bi bi-sort-alpha-down-alt"></i>
+                Tên Z-A
+            </button>
+        </div>
+    </div>
+
+    <div class="card product-table-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table product-table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Ảnh</th>
+                            <th>Mặt hàng</th>
+                            <th style="width: 120px;">Đơn vị</th>
+                            <th style="width: 150px;" class="text-end">Giá</th>
+                            <th style="width: 140px;" class="text-center">Trạng thái</th>
+                            <th style="width: 180px;" class="text-center">Giỏ hàng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.SearchResult.DataItems != null && Model.SearchResult.DataItems.Any())
+                        {
+                            foreach (var item in Model.SearchResult.DataItems)
+                            {
+                                <tr>
+                                    <td class="text-center">
+                                        <a href="~/Product/Details/@item.ProductID" title="Xem chi tiết @item.ProductName">
+                                            <img src="@(string.IsNullOrWhiteSpace(item.Photo) ? Url.Content("~/images/products/default.jpg") : Url.Content("~/images/products/" + item.Photo))"
+                                                 class="product-thumb"
+                                                 alt="@item.ProductName"
+                                                 onerror="this.onerror=null;this.src='@Url.Content("~/images/products/default.jpg")';" />
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        <a href="~/Product/Details/@item.ProductID" class="product-name-link">
+                                            @item.ProductName
+                                        </a>
+                                        <div class="product-desc">
+                                            @(string.IsNullOrWhiteSpace(item.ProductDescription) ? "Không có mô tả" : item.ProductDescription)
+                                        </div>
+                                    </td>
+
+                                    <td class="product-unit">
+                                        @item.Unit
+                                    </td>
+
+                                    <td class="text-end product-price">
+                                        @item.Price.ToString("N0") đ
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.IsSelling)
+                                        {
+                                            <span class="product-badge badge-selling">Đang bán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="product-badge badge-stop">Ngừng bán</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.IsSelling)
+                                        {
+                                            <form method="post"
+                                                  action="~/Cart/AddAjax"
+                                                  class="d-inline add-to-cart-ajax-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@item.ProductID" />
+                                                <input type="hidden" name="quantity" value="1" />
+
+                                                <button type="submit" class="btn btn-sm btn-cart" title="Thêm vào giỏ hàng">
+                                                    <i class="bi bi-cart-plus me-1"></i>
+                                                    Thêm vào giỏ
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-sm btn-cart-disabled" disabled>
+                                                Hết bán
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="empty-result">
+                                    Không tìm thấy mặt hàng nào
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.SearchResult.PageCount > 1)
+        {
+            var currentPage = Model.SearchResult.Page;
+            var totalPages = Model.SearchResult.PageCount;
+
+            var startPage = Math.Max(1, currentPage - 4);
+            var endPage = Math.Min(totalPages, startPage + 9);
+
+            if (endPage - startPage < 9)
+            {
+                startPage = Math.Max(1, endPage - 9);
+            }
+
+            <div class="card-footer product-footer">
+                <ul class="pagination mb-0">
+                    @if (currentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link"
+                                   href="~/Product/Index?Page=@(currentPage - 1)&PageSize=@Model.SearchInput.PageSize&SearchValue=@Model.SearchInput.SearchValue&CategoryID=@Model.SearchInput.CategoryID&SupplierID=@Model.SearchInput.SupplierID&MinPrice=@Model.SearchInput.MinPrice&MaxPrice=@Model.SearchInput.MaxPrice&SortBy=@Model.SearchInput.SortBy">
+                                &laquo;
+                            </a>
+                        </li>
+                    }
+
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link"
+                                   href="~/Product/Index?Page=1&PageSize=@Model.SearchInput.PageSize&SearchValue=@Model.SearchInput.SearchValue&CategoryID=@Model.SearchInput.CategoryID&SupplierID=@Model.SearchInput.SupplierID&MinPrice=@Model.SearchInput.MinPrice&MaxPrice=@Model.SearchInput.MaxPrice&SortBy=@Model.SearchInput.SortBy">
+                                1
+                            </a>
+                        </li>
+
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                    }
+
+                    @for (int p = startPage; p <= endPage; p++)
+                    {
+                        if (p == currentPage)
+                        {
+                            <li class="page-item active">
+                                <span class="page-link">@p</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link"
+                                       href="~/Product/Index?Page=@p&PageSize=@Model.SearchInput.PageSize&SearchValue=@Model.SearchInput.SearchValue&CategoryID=@Model.SearchInput.CategoryID&SupplierID=@Model.SearchInput.SupplierID&MinPrice=@Model.SearchInput.MinPrice&MaxPrice=@Model.SearchInput.MaxPrice&SortBy=@Model.SearchInput.SortBy">
+                                    @p
+                                </a>
+                            </li>
+                        }
+                    }
+
+                    @if (endPage < totalPages)
+                    {
+                        @if (endPage < totalPages - 1)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+
+                        <li class="page-item">
+                            <a class="page-link"
+                                   href="~/Product/Index?Page=@totalPages&PageSize=@Model.SearchInput.PageSize&SearchValue=@Model.SearchInput.SearchValue&CategoryID=@Model.SearchInput.CategoryID&SupplierID=@Model.SearchInput.SupplierID&MinPrice=@Model.SearchInput.MinPrice&MaxPrice=@Model.SearchInput.MaxPrice&SortBy=@Model.SearchInput.SortBy">
+                                @totalPages
+                            </a>
+                        </li>
+                    }
+
+                    @if (currentPage < totalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link"
+                                   href="~/Product/Index?Page=@(currentPage + 1)&PageSize=@Model.SearchInput.PageSize&SearchValue=@Model.SearchInput.SearchValue&CategoryID=@Model.SearchInput.CategoryID&SupplierID=@Model.SearchInput.SupplierID&MinPrice=@Model.SearchInput.MinPrice&MaxPrice=@Model.SearchInput.MaxPrice&SortBy=@Model.SearchInput.SortBy">
+                                &raquo;
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/product.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const forms = document.querySelectorAll(".add-to-cart-ajax-form");
+
+            forms.forEach(form => {
+                form.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+
+                    const submitButton = form.querySelector("button[type='submit']");
+                    const formData = new FormData(form);
+
+                    const tokenInput = form.querySelector("input[name='__RequestVerificationToken']");
+                    const token = tokenInput ? tokenInput.value : "";
+
+                    const originalHtml = submitButton.innerHTML;
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Đang thêm';
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: "POST",
+                            body: formData,
+                            headers: {
+                                "RequestVerificationToken": token,
+                                "X-Requested-With": "XMLHttpRequest"
+                            }
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            const cartBadge = document.querySelector(".cart-badge");
+                            if (cartBadge) {
+                                cartBadge.textContent = result.cartCount;
+                                if (result.cartCount > 0) {
+                                    cartBadge.classList.remove("d-none");
+                                } else {
+                                    cartBadge.classList.add("d-none");
+                                }
+                            }
+
+                            if (typeof Swal !== "undefined") {
+                                Swal.fire({
+                                    toast: true,
+                                    position: "top-end",
+                                    icon: "success",
+                                    title: result.message,
+                                    showConfirmButton: false,
+                                    timer: 2200,
+                                    timerProgressBar: true
+                                });
+                            }
+                        } else {
+                            if (typeof Swal !== "undefined") {
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Chưa đăng nhập",
+                                    text: result.message,
+                                    confirmButtonText: "Đã hiểu"
+                                });
+                            } else {
+                                alert(result.message);
+                            }
+                        }
+                    } catch (error) {
+                        if (typeof Swal !== "undefined") {
+                            Swal.fire({
+                                toast: true,
+                                position: "top-end",
+                                icon: "error",
+                                title: "Có lỗi xảy ra khi thêm vào giỏ hàng",
+                                showConfirmButton: false,
+                                timer: 2500,
+                                timerProgressBar: true
+                            });
+                        }
+                    } finally {
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalHtml;
+                    }
+                });
+            });
+        });
+    </script>
+}

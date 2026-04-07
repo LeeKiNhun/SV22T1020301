@@ -1,0 +1,82 @@
+﻿@model SV22T1020301.Models.Catalog.ProductPhoto
+
+@{
+    ViewBag.Title = Model.PhotoID == 0 ? "Bổ sung ảnh" : "Cập nhật ảnh";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-image me-2"></i>
+                    @(Model.PhotoID == 0 ? "Bổ sung ảnh cho thư viện" : "Cập nhật ảnh thư viện")
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form method="post" asp-action="SavePhoto" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="PhotoID" />
+                    <input type="hidden" asp-for="ProductID" />
+                    <input type="hidden" asp-for="Photo" />
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Ảnh</label>
+                        <div class="col-sm-9">
+                            <input type="file" name="uploadPhoto" class="form-control" accept="image/*" onchange="previewPhoto(this)" />
+                            <div class="mt-2">
+                                <img id="imgPreview"
+                                     src="~/images/products/@(string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                                     class="img-thumbnail"
+                                     style="max-height:160px;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Mô tả</label>
+                        <div class="col-sm-9">
+                            <input asp-for="Description" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Thứ tự hiển thị</label>
+                        <div class="col-sm-3">
+                            <input asp-for="DisplayOrder" class="form-control" />
+                        </div>
+
+                        <label class="col-sm-2 col-form-label text-end">Hiển thị</label>
+                        <div class="col-sm-4">
+                            <input type="hidden" name="IsHidden" value="false" />
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="IsHidden" value="true" @(Model.IsHidden ? "checked" : "") />
+                                <label class="form-check-label">Ẩn ảnh</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary">Quay lại</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Lưu dữ liệu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function previewPhoto(input) {
+        const preview = document.getElementById('imgPreview');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

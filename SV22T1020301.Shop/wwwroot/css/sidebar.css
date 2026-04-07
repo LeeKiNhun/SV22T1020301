@@ -1,0 +1,24 @@
+﻿.sidebar-logout-form {
+    margin: 0;
+}
+
+.sidebar-logout-btn {
+    width: 100%;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+    .sidebar-logout-btn:focus,
+    .sidebar-logout-btn:active {
+        border: none;
+        outline: none;
+        box-shadow: none;
+    }

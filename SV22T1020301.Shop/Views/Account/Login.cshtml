@@ -1,0 +1,76 @@
+﻿@model SV22T1020301.Shop.Models.ViewModels.LoginViewModel
+
+@{
+    ViewBag.Title = "Đăng nhập";
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Đăng nhập - NHUNGLE Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/login.css" />
+</head>
+<body class="auth-page">
+    <div class="auth-wrapper">
+        <div class="auth-card auth-login">
+            <div class="auth-card-header">
+                <a href="~/" class="auth-brand"><b>NHUNGLE</b> Shop</a>
+                <div class="auth-subtitle">Đăng nhập tài khoản khách hàng</div>
+            </div>
+
+            <div class="auth-card-body">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                <form action="~/Account/Login" method="post" class="auth-form">
+                    @Html.AntiForgeryToken()
+
+                    <div class="auth-form-group">
+                        <label asp-for="Email">Email</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-input-icon">
+                                <img src="~/images/email.png" alt="Email" class="auth-icon-img" />
+                            </span>
+                            <input asp-for="Email" class="auth-input" placeholder="Nhập email" autofocus />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label asp-for="Password">Mật khẩu</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-input-icon">
+                                <img src="~/images/password.png" alt="Mật khẩu" class="auth-icon-img" />
+                            </span>
+                            <input asp-for="Password" class="auth-input" placeholder="Nhập mật khẩu" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small d-block mt-1"></span>
+                    </div>
+
+                    <button type="submit" class="btn-auth">Đăng nhập</button>
+
+                    <div class="auth-footer-link">
+                        <a href="~/Account/Register">Chưa có tài khoản? Đăng ký</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

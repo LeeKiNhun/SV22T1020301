@@ -1,0 +1,47 @@
+﻿@model SV22T1020301.Models.Catalog.ProductPhoto
+
+@{
+    ViewBag.Title = "Xóa ảnh";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-danger card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0 text-danger">
+                    <i class="bi bi-trash me-2"></i>
+                    Xóa ảnh khỏi thư viện
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form method="post" asp-action="DeletePhotoConfirm">
+                    <input type="hidden" name="photoID" value="@Model.PhotoID" />
+                    <input type="hidden" name="productID" value="@Model.ProductID" />
+
+                    <div class="alert alert-warning">
+                        Bạn có chắc chắn muốn xóa ảnh này không?
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <img src="~/images/products/@(string.IsNullOrWhiteSpace(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                             class="img-thumbnail"
+                             style="max-height:220px;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <input class="form-control" value="@Model.Description" readonly />
+                    </div>
+
+                    <div class="text-end">
+                        <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary">Quay lại</a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Xóa ảnh
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

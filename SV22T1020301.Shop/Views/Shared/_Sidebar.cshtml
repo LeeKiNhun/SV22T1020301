@@ -1,0 +1,130 @@
+﻿@{
+    var customerName = Context.Session.GetString("CUSTOMER_NAME");
+    bool isLoggedIn = !string.IsNullOrEmpty(customerName);
+    var path = Context.Request.Path.Value?.ToLower() ?? "";
+
+}
+
+<aside class="shop-sidebar" id="shopSidebar">
+    <div class="sidebar-wrap">
+        <div class="sidebar-logo">
+            <a href="~/" class="sidebar-logo-link text-decoration-none">
+                <span class="sidebar-logo-icon">
+                    <i class="bi bi-bag-heart-fill"></i>
+                </span>
+                <div>
+                    <div class="sidebar-logo-title">NHUNGLE SHOP</div>
+                    <div class="sidebar-logo-subtitle">Mua sắm tiện lợi</div>
+                </div>
+            </a>
+        </div>
+
+        @if (isLoggedIn)
+        {
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">@customerName</div>
+                    <small>Xin chào, chúc bạn mua sắm vui vẻ</small>
+                </div>
+            </div>
+        }
+
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">Điều hướng</div>
+
+            <a href="~/" class="sidebar-link @(path == "/" ? "active" : "")">
+                <i class="bi bi-house-door"></i>
+                <span>Trang chủ</span>
+            </a>
+
+            <a href="~/Product" class="sidebar-link @(path.StartsWith("/product") ? "active" : "")">
+                <i class="bi bi-grid"></i>
+                <span>Sản phẩm</span>
+            </a>
+
+            <a href="@(isLoggedIn? Url.Content("~/Cart") : "#")"
+                   class="sidebar-link cart-require-login @(path.StartsWith("/cart") ? "active" : "")"
+                   data-is-logged-in="@(isLoggedIn.ToString().ToLower())">
+                <i class="bi bi-cart3"></i>
+                <span>Giỏ hàng</span>
+            </a>
+
+            <a href="@(isLoggedIn? Url.Content("~/Order") : "#")"
+                   class="sidebar-link cart-require-login @(path.StartsWith("/order") ? "active" : "")"
+                   data-is-logged-in="@(isLoggedIn.ToString().ToLower())">
+                <i class="bi bi-receipt"></i>
+                <span>Đơn hàng của tôi</span>
+            </a>
+        </div>
+
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">Tài khoản</div>
+
+            @if (isLoggedIn)
+            {
+                <a href="~/Profile" class="sidebar-link @(path.StartsWith("/profile") && !path.Contains("changepassword") ? "active" : "")">
+                    <i class="bi bi-person"></i>
+                    <span>Thông tin cá nhân</span>
+                </a>
+
+                <a href="~/Profile/ChangePassword" class="sidebar-link @(path.Contains("changepassword") ? "active" : "")">
+                    <i class="bi bi-key"></i>
+                    <span>Đổi mật khẩu</span>
+                </a>
+
+                <form action="~/Account/Logout" method="post" class="sidebar-logout-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-link sidebar-logout-btn text-danger">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Đăng xuất</span>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a href="~/Account/Login"
+                       class="sidebar-link @(path.StartsWith("/account/login") ? "active" : "")"
+                       onclick="console.log('🔗 Login link clicked!'); return true;">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Đăng nhập</span>
+                </a>
+
+                <a href="~/Account/Register"
+                       class="sidebar-link @(path.StartsWith("/account/register") ? "active" : "")"
+                       onclick="console.log('🔗 Register link clicked!'); return true;">
+                    <i class="bi bi-person-plus"></i>
+                    <span>Đăng ký</span>
+                </a>
+            }
+        </div>
+    </div>
+    <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const requireLoginLinks = document.querySelectorAll(".cart-require-login");
+
+                requireLoginLinks.forEach(function (link) {
+                    link.addEventListener("click", function (e) {
+                        const isLoggedIn = this.dataset.isLoggedIn === "true";
+
+                        if (!isLoggedIn) {
+                            e.preventDefault();
+
+                            if (typeof Swal !== "undefined") {
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Chưa đăng nhập",
+                                    text: "Cần phải đăng nhập để sử dụng chức năng này",
+                                    confirmButtonText: "Đã hiểu"
+                                });
+                            } else {
+                                alert("Cần phải đăng nhập để sử dụng chức năng này");
+                            }
+                        }
+                    });
+                });
+            });
+    </script>
+</aside>

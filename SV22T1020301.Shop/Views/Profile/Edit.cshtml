@@ -1,0 +1,122 @@
+﻿@model SV22T1020301.Shop.Models.ViewModels.EditProfileViewModel
+
+@{
+    var avatar = string.IsNullOrWhiteSpace(Model.Photo)
+        ? Url.Content("~/images/default-avatar.png")
+        : Url.Content("~/images/" + Model.Photo);
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" />
+}
+
+<div class="profile-page">
+    <div class="profile-shell">
+        <div class="profile-card">
+            <h2 class="mb-4">Chỉnh sửa thông tin cá nhân</h2>
+            <div class="profile-card-body">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input asp-for="CustomerID" type="hidden" />
+                    <input asp-for="Photo" type="hidden" />
+                    <div class="profile-grid">
+                        <aside class="profile-sidebar">
+                            <div class="profile-avatar-wrap">
+                                <div class="profile-avatar-box">
+                                    <img src="@avatar" alt="Avatar" id="avatarPreview" />
+                                </div>
+
+                                <div class="profile-upload-box">
+                                    <input asp-for="PhotoFile" type="file" id="profilePhoto" class="profile-upload-input" accept="image/*" />
+                                    <label for="profilePhoto" class="profile-upload-btn">
+                                        Upload Photo
+                                    </label>
+                                    <span asp-validation-for="PhotoFile" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="profile-actions">
+                                <button type="submit" class="btn btn-profile-primary">Lưu thay đổi</button>
+                                <a asp-action="Index" class="btn btn-profile-outline">Quay lại</a>
+                            </div>
+                        </aside>
+
+                        <section class="profile-content">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="profile-section">
+                                <div class="profile-section-title">Thông tin hồ sơ</div>
+
+                                <div class="profile-form-grid">
+                                    <div class="profile-field">
+                                        <label asp-for="CustomerName" class="profile-label"></label>
+                                        <input asp-for="CustomerName" class="profile-input" />
+                                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="profile-field">
+                                        <label asp-for="ContactName" class="profile-label"></label>
+                                        <input asp-for="ContactName" class="profile-input" />
+                                        <span asp-validation-for="ContactName" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="profile-field">
+                                        <label asp-for="Phone" class="profile-label"></label>
+                                        <input asp-for="Phone" class="profile-input" />
+                                        <span asp-validation-for="Phone" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="profile-field">
+                                        <label asp-for="Email" class="profile-label"></label>
+                                        <input asp-for="Email" class="profile-input" />
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="profile-field">
+                                        <label asp-for="Province" class="profile-label"></label>
+                                        <select asp-for="Province" class="profile-select">
+                                            <option value="">-- Chọn tỉnh/thành --</option>
+                                            @if (ViewBag.Provinces != null)
+                                            {
+                                                foreach (var item in ViewBag.Provinces)
+                                                {
+                                                    <option value="@item.ProvinceName">@item.ProvinceName</option>
+                                                }
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Province" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="profile-field full">
+                                        <label asp-for="Address" class="profile-label"></label>
+                                        <input asp-for="Address" class="profile-input" />
+                                        <span asp-validation-for="Address" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('profilePhoto')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                const preview = document.getElementById('avatarPreview');
+                if (preview) {
+                    preview.src = evt.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+}

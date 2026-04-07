@@ -1,0 +1,225 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - NHUNGLE SHOP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/flatpickr/flatpickr.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+    <div class="shop-shell">
+        @await Html.PartialAsync("_Sidebar")
+
+        <div class="shop-main">
+            @await Html.PartialAsync("_Header")
+
+            <main class="shop-content">
+                <div class="shop-content-inner">
+                    @if (!string.IsNullOrEmpty(ViewBag.Title as string))
+                    {
+                        <div class="page-head">
+                            <div>
+                                <h4 class="page-title">@ViewBag.Title</h4>
+                            </div>
+                            <div class="page-toolbar">
+                                @await RenderSectionAsync("PageToolBar", required: false)
+                            </div>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+            </main>
+
+            <footer class="shop-footer">
+                <div class="shop-footer-inner">
+                    <span>© @DateTime.Now.Year - NHUNGLE SHOP</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <button id="scrollToTop" type="button" class="scroll-top-btn">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <div id="dialogModal" class="app-modal" aria-hidden="true">
+        <div class="app-modal-backdrop"></div>
+        <div class="app-modal-dialog app-modal-lg app-modal-centered">
+            <div class="app-modal-content"></div>
+        </div>
+    </div>
+
+    <script src="~/lib/flatpickr/flatpickr.min.js"></script>
+    <script src="~/lib/flatpickr/l10n/vn.js"></script>
+    <script src="~/lib/autonumeric/autonumeric.js"></script>
+    <script src="~/js/site.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(TempData["Success"]?.ToString()) ??"")',
+            showConfirmButton: false,
+            timer: 2200,
+            timerProgressBar: true
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'error',
+            title: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(TempData["Error"]?.ToString()) ??"")',
+            showConfirmButton: false,
+            timer: 2500,
+            timerProgressBar: true
+            });
+        </script>
+    }
+    <script>
+            document.addEventListener("DOMContentLoaded", function () {
+            
+                // ===== FLATPICKR =====
+                const datePickerElements = document.querySelectorAll(".date-picker");
+                if (datePickerElements.length > 0) {
+                    flatpickr(".date-picker", {
+                        dateFormat: "d/m/Y",
+                        locale: "vn",
+                        allowInput: false
+                    });
+                }
+
+                // ===== AUTONUMERIC - CHỈ cho các input KHÔNG PHẢI trong product-page =====
+                const moneyInputs = document.querySelectorAll(".money-input:not(.product-page .money-input):not(.autonumeric-initialized)");
+                moneyInputs.forEach(element => {
+                    try {
+                        new AutoNumeric(element, {
+                            digitGroupSeparator: '.',
+                            decimalCharacter: ',',
+                            decimalPlaces: 0,
+                            unformatOnSubmit: true
+                        });
+                        element.classList.add('autonumeric-initialized');
+                    } catch (e) {
+                        console.warn('AutoNumeric init failed:', e);
+                    }
+                });
+
+                // ===== MODAL - CHỈ chặn link có class "open-modal" =====
+                document.addEventListener("click", function (e) {
+                    const modalElement = e.target.closest(".open-modal");
+                    if (modalElement && typeof openModal === "function") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openModal(e, modalElement);
+                        return false; // Đảm bảo không có event nào khác chạy
+                    }
+                });
+
+                // ===== SIDEBAR TOGGLE =====
+                const sidebarToggle = document.getElementById("sidebarToggle");
+                const sidebar = document.getElementById("shopSidebar");
+
+                if (sidebarToggle && sidebar) {
+                    sidebarToggle.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        sidebar.classList.toggle("show");
+                    });
+
+                    // Đóng sidebar khi click vào link bên trong
+                    sidebar.addEventListener("click", function (e) {
+                        const link = e.target.closest('a[href]');
+                        if (link && !link.getAttribute('href').startsWith('#')) {
+                            // Là link thật, cho phép navigate
+                            setTimeout(() => {
+                                sidebar.classList.remove("show");
+                            }, 100);
+                        }
+                    });
+
+                    // Đóng sidebar khi click bên ngoài
+                    document.addEventListener("click", function (e) {
+                        if (sidebar.classList.contains("show") &&
+                            !sidebar.contains(e.target) &&
+                            !sidebarToggle.contains(e.target)) {
+                            sidebar.classList.remove("show");
+                        }
+                    });
+                }
+
+                // ===== SCROLL TO TOP =====
+                const scrollToTop = document.getElementById("scrollToTop");
+                if (scrollToTop) {
+                    scrollToTop.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+
+                    window.addEventListener("scroll", function () {
+                        if (window.scrollY > 200) {
+                            scrollToTop.classList.add("show");
+                        } else {
+                            scrollToTop.classList.remove("show");
+                        }
+                    });
+                }
+
+                // ===== USER MENU DROPDOWN =====
+                const menu = document.getElementById("customerUserMenu");
+                const button = document.getElementById("customerMenuBtn");
+                const dropdown = document.getElementById("customerMenuDropdown");
+
+                if (menu && button && dropdown) {
+                    button.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        menu.classList.toggle("open");
+                    });
+
+                    // Cho phép click vào link trong dropdown
+                    dropdown.addEventListener("click", function (e) {
+                        const link = e.target.closest('a[href]');
+                        if (link) {
+                            // Đóng dropdown trước khi navigate
+                            menu.classList.remove("open");
+                            // Không stopPropagation để link hoạt động bình thường
+                        } else {
+                            e.stopPropagation();
+                        }
+                    });
+
+                    document.addEventListener("click", function () {
+                        menu.classList.remove("open");
+                    });
+
+                    document.addEventListener("keydown", function (e) {
+                        if (e.key === "Escape") {
+                            menu.classList.remove("open");
+                        }
+                    });
+                }
+
+                // ===== DEBUG: Log tất cả click vào link Account =====
+                console.log('✅ Layout JavaScript loaded');
+            });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

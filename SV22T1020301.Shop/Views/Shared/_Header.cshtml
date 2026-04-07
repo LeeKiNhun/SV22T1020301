@@ -1,0 +1,137 @@
+﻿@using Microsoft.AspNetCore.Http
+@using SV22T1020301.Shop.AppCodes
+@inject IServiceProvider ServiceProvider
+@{
+    var customerName = Context.Session.GetString("CUSTOMER_NAME");
+    var customerEmail = Context.Session.GetString("CUSTOMER_EMAIL");
+ 
+    bool isLoggedIn = !string.IsNullOrEmpty(customerName);
+
+    var headerAvatar = Context.Session.GetString("CUSTOMER_PHOTO");
+    var cartCount = ShopCartService.GetCartCount(ServiceProvider);
+
+    var avatarUrl = string.IsNullOrWhiteSpace(headerAvatar)
+        ? Url.Content("~/images/default-avatar.png")
+        : Url.Content("~/images/" + headerAvatar);
+}
+
+<header class="border-bottom bg-white shadow-sm shop-topbar">
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <div class="navbar-collapse" id="topNavbar">
+                <ul class="navbar-nav me-auto mb-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="~/Product">Sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="~/Cart" class="nav-link cart-link cart-require-login" title="Giỏ hàng"
+                               data-is-logged-in="@(isLoggedIn ? "true" : "false")">
+                            <i class="bi bi-cart3"></i>                       
+                            <span class="cart-badge @(cartCount > 0 ? "" : "d-none")">@cartCount</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link cart-require-login"
+                               href="@(isLoggedIn? Url.Content("~/Order") : "#")"
+                               data-is-logged-in="@(isLoggedIn.ToString().ToLower())">
+                            Đơn hàng của tôi
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto mb-0 align-items-center">
+                    @if (isLoggedIn)
+                    {
+                        <li class="nav-item user-menu" id="customerUserMenu">
+                            <button type="button" class="user-trigger" id="customerMenuBtn">
+                                <img src="@avatarUrl" alt="Avatar" class="header-user-avatar" />
+                                <span class="user-name">@customerName</span>
+                                <i class="bi bi-chevron-down user-trigger-arrow"></i>
+                            </button>
+
+                            <div class="user-dropdown-menu" id="customerMenuDropdown">
+                                <div class="user-dropdown-header">
+                                    <img src="@avatarUrl" alt="Avatar" class="header-user-avatar" />
+                                    <div class="user-meta">
+                                        <div class="user-meta-name">@customerName</div>
+                                        <div class="user-meta-email">@customerEmail</div>
+                                    </div>
+                                </div>
+
+                                <div class="user-dropdown-body">
+                                    <a class="user-dropdown-item" asp-controller="Profile" asp-action="Index">
+                                        <i class="bi bi-person-circle"></i>
+                                        <span>Thông tin cá nhân</span>
+                                    </a>
+
+                                    <a class="user-dropdown-item" href="~/Profile/Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <span>Chỉnh sửa hồ sơ</span>
+                                    </a>
+
+                                    <a class="user-dropdown-item" href="~/Profile/ChangePassword">
+                                        <i class="bi bi-shield-lock"></i>
+                                        <span>Đổi mật khẩu</span>
+                                    </a>
+
+                                    <div class="user-dropdown-divider"></div>
+
+                                    <form action="~/Account/Logout" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="user-dropdown-item logout">
+                                            <i class="bi bi-box-arrow-right"></i>Đăng xuất
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item auth-item">
+                            <a class="nav-link auth-link" href="~/Account/Login">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                <span>Đăng nhập</span>
+                            </a>
+                        </li>
+                        <li class="nav-item auth-item">
+                            <a class="nav-link auth-link auth-link-primary" href="~/Account/Register">
+                                <i class="bi bi-person-plus"></i>
+                                <span>Đăng ký</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const requireLoginLinks = document.querySelectorAll(".cart-require-login");
+
+                requireLoginLinks.forEach(function (link) {
+                    link.addEventListener("click", function (e) {
+                        const isLoggedIn = this.dataset.isLoggedIn === "true";
+
+                        if (!isLoggedIn) {
+                            e.preventDefault();
+
+                            if (typeof Swal !== "undefined") {
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Chưa đăng nhập",
+                                    text: "Cần phải đăng nhập để sử dụng chức năng này",
+                                    confirmButtonText: "Đã hiểu"
+                                });
+                            } else {
+                                alert("Cần phải đăng nhập để sử dụng chức năng này");
+                            }
+                        }
+                    });
+                });
+            });
+    </script>
+</header>

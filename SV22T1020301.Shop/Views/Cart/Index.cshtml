@@ -1,0 +1,205 @@
+﻿@model SV22T1020301.Shop.Models.ViewModels.CartViewModel
+
+@{
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cart.css" />
+}
+<div class="container py-4 cart-page">
+    <div class="cart-card">
+        <div class="cart-header">
+            <h2>Giỏ hàng của bạn</h2>
+            <p>Tổng số lượng: <strong id="cart-total-quantity">@Model.TotalQuantity</strong></p>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        @if (Model.Items == null || !Model.Items.Any())
+        {
+            <div class="empty-cart">
+                <p>Giỏ hàng hiện đang trống.</p>
+                <a href="~/Product" class="btn btn-primary">Tiếp tục mua sắm</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table cart-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Thành tiền</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            var photoUrl = string.IsNullOrEmpty(item.Photo)
+                                ? Url.Content("~/images/default.jpg")
+                                : Url.Content(item.Photo);
+
+                            <tr>
+                                <td class="cart-image-cell">
+                                    <img src="@(string.IsNullOrWhiteSpace(item.Photo) ? Url.Content("~/images/products/default.jpg") : Url.Content("~/images/products/" + item.Photo))"
+                                         class="cart-product-image"
+                                         alt="@item.ProductName"
+                                         onerror="this.onerror=null;this.src='@Url.Content("~/images/products/default.jpg")';" />
+                                </td>
+                                <td>
+                                    <div class="cart-product-name">@item.ProductName</div>
+                                </td>
+
+                                <td class="text-end">
+                                    @item.SalePrice.ToString("N0") đ
+                                </td>
+
+                                <td class="text-center">
+                                    <form method="post"
+                                          action="~/Cart/UpdateAjax"
+                                          class="cart-qty-form"
+                                          data-product-id="@item.ProductID">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@item.ProductID" />
+
+                                        <div class="qty-control">
+                                            <button type="button" class="qty-btn qty-decrease">-</button>
+                                            <input type="number"
+                                                   name="quantity"
+                                                   value="@item.Quantity"
+                                                   min="1"
+                                                   class="qty-input"
+                                                   readonly />
+                                            <button type="button" class="qty-btn qty-increase">+</button>
+                                        </div>
+                                    </form>
+                                </td>
+
+                                <td class="text-end cart-line-total">
+                                    @item.TotalPrice.ToString("N0") đ
+                                </td>
+
+                                <td class="text-center">
+                                    <form asp-controller="Cart" asp-action="Remove" method="post" onsubmit="return confirm('Xóa sản phẩm này khỏi giỏ hàng?');">
+                                        <input type="hidden" name="productId" value="@item.ProductID" />
+                                        <button type="submit" class="btn btn-remove">Xóa</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cart-footer">
+                <div class="cart-summary">
+                    <div class="summary-line">
+                        <span>Tổng cộng:</span>
+                        <strong id="cart-total-amount">@Model.TotalAmount.ToString("N0") đ</strong>
+                    </div>
+                </div>
+
+                <div class="cart-actions">
+                    <a href="~/Product" class="btn btn-continue">Tiếp tục mua sắm</a>
+                    <a href="~/Cart/Checkout" class="btn btn-primary btn-lg px-4 btn-checkout-pink">
+                        <i class="bi bi-bag-check me-1"></i>Đặt mua hàng
+                    </a>
+                    <form asp-controller="Cart" asp-action="Clear" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?');">
+                        <button type="submit" class="btn btn-clear">Xóa tất cả</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const qtyForms = document.querySelectorAll(".cart-qty-form");
+
+        function formatMoney(value) {
+            return Number(value).toLocaleString("vi-VN") + " đ";
+        }
+
+        async function updateQuantity(form, newQuantity) {
+            if (newQuantity < 1) newQuantity = 1;
+
+            const input = form.querySelector(".qty-input");
+            const token = form.querySelector("input[name='__RequestVerificationToken']").value;
+            const formData = new FormData(form);
+            formData.set("quantity", newQuantity);
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: formData,
+                    headers: {
+                        "RequestVerificationToken": token,
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    input.value = result.quantity;
+
+                    const row = form.closest("tr");
+                    const lineTotal = row.querySelector(".cart-line-total");
+                    if (lineTotal) {
+                        lineTotal.textContent = formatMoney(result.itemTotal);
+                    }
+
+                    const totalQty = document.querySelector("#cart-total-quantity");
+                    if (totalQty) {
+                        totalQty.textContent = result.cartTotalQuantity;
+                    }
+
+                    const totalAmount = document.querySelector("#cart-total-amount");
+                    if (totalAmount) {
+                        totalAmount.textContent = formatMoney(result.cartTotalAmount);
+                    }
+
+                    const cartBadge = document.querySelector(".cart-badge");
+                    if (cartBadge) {
+                        cartBadge.textContent = result.cartCount;
+                        if (result.cartCount > 0) {
+                            cartBadge.classList.remove("d-none");
+                        } else {
+                            cartBadge.classList.add("d-none");
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        qtyForms.forEach(form => {
+            const decreaseBtn = form.querySelector(".qty-decrease");
+            const increaseBtn = form.querySelector(".qty-increase");
+            const input = form.querySelector(".qty-input");
+
+            decreaseBtn.addEventListener("click", function () {
+                const currentValue = parseInt(input.value || "1");
+                updateQuantity(form, currentValue - 1);
+            });
+
+            increaseBtn.addEventListener("click", function () {
+                const currentValue = parseInt(input.value || "1");
+                updateQuantity(form, currentValue + 1);
+            });
+        });
+    });
+</script>

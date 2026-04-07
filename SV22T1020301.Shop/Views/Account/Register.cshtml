@@ -1,0 +1,125 @@
+﻿@model SV22T1020301.Shop.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewBag.Title = "Đăng ký";
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Đăng ký - NHUNGLE Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/register.css" />
+</head>
+<body class="auth-page">
+    <div class="auth-wrapper">
+        <div class="auth-card auth-register">
+            <div class="auth-card-header">
+                <a href="~/" class="auth-brand"><b>NHUNGLE</b> Shop</a>
+                <div class="auth-subtitle">Tạo tài khoản khách hàng mới</div>
+            </div>
+
+            <div class="auth-card-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                <form action="~/Account/Register" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="CustomerName" class="form-label">Tên khách hàng</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input asp-for="CustomerName" class="form-control" placeholder="Nhập tên khách hàng" />
+                        </div>
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ContactName" class="form-label">Tên liên hệ</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+                            <input asp-for="ContactName" class="form-control" placeholder="Nhập tên giao dịch" />
+                        </div>
+                        <span asp-validation-for="ContactName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Province" class="form-label">Tỉnh/Thành</label>
+                        <div class="select-group">
+                            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                            <select asp-for="Province" class="form-control">
+                                <option value="">-- Chọn tỉnh/thành --</option>
+                                @foreach (var item in ViewBag.Provinces)
+                                {
+                                    <option value="@item.ProvinceName">@item.ProvinceName</option>
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="Province" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label">Địa chỉ</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-house-door"></i></span>
+                            <input asp-for="Address" class="form-control" placeholder="Nhập địa chỉ" />
+                        </div>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Phone" class="form-label">Số điện thoại</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại" />
+                        </div>
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" placeholder="Nhập email" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">Mật khẩu</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" placeholder="Nhập mật khẩu" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn-auth">Đăng ký</button>
+
+                    <div class="auth-footer-link">
+                        <a href="~/Account/Login">Đã có tài khoản? Đăng nhập</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

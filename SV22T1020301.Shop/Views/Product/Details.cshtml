@@ -1,0 +1,143 @@
+﻿@model SV22T1020301.Shop.Models.ViewModels.ProductDetailViewModel
+
+@{
+    ViewBag.Title = "Chi tiết mặt hàng";
+    var p = Model.Product;
+
+    if (p == null)
+    {
+        <div class="container py-4">
+            <div class="alert alert-danger">Không tìm thấy mặt hàng.</div>
+        </div>
+        return;
+    }
+
+    var defaultPhoto = Url.Content("~/images/products/default.jpg");
+    var mainPhoto = defaultPhoto;
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-details.css" asp-append-version="true" />
+}
+
+<div class="product-detail-page container py-4">
+    <div class="mb-3">
+        <a href="~/Product" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+    </div>
+   
+    <div class="card detail-card">
+        <div class="detail-card-body">
+            <div class="detail-layout">
+                <div class="detail-left">
+                    <div class="detail-image-box">
+                        <img src="@mainPhoto"
+                             alt="@p.ProductName"
+                             class="main-product-image"
+                             onerror="this.onerror=null;this.src='@defaultPhoto';" />
+                    </div>
+
+                    @if (Model.Photos != null && Model.Photos.Count > 0)
+                    {
+                        <div class="detail-thumbs">
+                            @foreach (var photo in Model.Photos.Where(x => !x.IsHidden))
+                            {
+                                var photoUrl = Url.Content("~/images/products/" + photo.Photo);
+                                <div class="thumb-box">
+                                    <img src="@photoUrl"
+                                         alt="@photo.Description"
+                                         onerror="this.onerror=null;this.src='@defaultPhoto';" />
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="detail-right">
+                    <h2 class="detail-title">@p.ProductName</h2>
+
+                    <div class="detail-price">
+                        @p.Price.ToString("N0") đ
+                    </div>
+
+                    <div class="detail-meta">
+                        <div class="meta-row">
+                            <div class="meta-label">Loại hàng</div>
+                            <div class="meta-value">@Model.CategoryName</div>
+                        </div>
+
+                        <div class="meta-row">
+                            <div class="meta-label">Nhà cung cấp</div>
+                            <div class="meta-value">@Model.SupplierName</div>
+                        </div>
+
+                        <div class="meta-row">
+                            <div class="meta-label">Đơn vị tính</div>
+                            <div class="meta-value">@p.Unit</div>
+                        </div>
+
+                        <div class="meta-row">
+                            <div class="meta-label">Trạng thái</div>
+                            <div class="meta-value">
+                                @if (p.IsSelling)
+                                {
+                                    <span class="status-badge status-selling">Đang bán</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-stopped">Ngừng bán</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.Attributes != null && Model.Attributes.Count > 0)
+                    {
+                        <div class="detail-section">
+                            <h5 class="section-title">Thuộc tính mặt hàng</h5>
+                            <div class="attribute-list">
+                                @foreach (var item in Model.Attributes)
+                                {
+                                    <div class="attribute-row">
+                                        <div class="attribute-name">@item.AttributeName</div>
+                                        <div class="attribute-value">@item.AttributeValue</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="detail-section">
+                        <h5 class="section-title">Mô tả sản phẩm</h5>
+                        <div class="detail-description">
+                            @(string.IsNullOrWhiteSpace(p.ProductDescription) ? "Chưa có mô tả cho sản phẩm này." : p.ProductDescription)
+                        </div>
+                    </div>
+
+                    <div class="detail-actions">
+                        @if (p.IsSelling)
+                        {
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="add-to-cart-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductID" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+
+                                <button type="submit" class="detail-cart-btn">
+                                    <i class="bi bi-cart-plus"></i>
+                                    <span>Thêm vào giỏ</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="detail-cart-btn disabled" disabled>Tạm ngừng bán</button>
+                        }
+                    </div>                        
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

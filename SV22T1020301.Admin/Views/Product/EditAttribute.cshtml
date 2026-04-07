@@ -1,0 +1,56 @@
+﻿@model SV22T1020301.Models.Catalog.ProductAttribute
+
+@{
+    ViewBag.Title = Model.AttributeID == 0 ? "Bổ sung thuộc tính" : "Cập nhật thuộc tính";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-list-check me-2"></i>
+                    @(Model.AttributeID == 0 ? "Bổ sung thuộc tính mặt hàng" : "Cập nhật thuộc tính mặt hàng")
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form method="post" asp-action="SaveAttribute">
+                    <input type="hidden" asp-for="AttributeID" />
+                    <input type="hidden" asp-for="ProductID" />
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Tên thuộc tính</label>
+                        <div class="col-sm-9">
+                            <input asp-for="AttributeName" class="form-control" placeholder="Ví dụ: Màu sắc, Kích thước..." />
+                            <span asp-validation-for="AttributeName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Giá trị</label>
+                        <div class="col-sm-9">
+                            <input asp-for="AttributeValue" class="form-control" placeholder="Ví dụ: Đen, XL..." />
+                            <span asp-validation-for="AttributeValue" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Thứ tự hiển thị</label>
+                        <div class="col-sm-3">
+                            <input asp-for="DisplayOrder" class="form-control" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary">Quay lại</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Lưu dữ liệu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,145 @@
+﻿@model SV22T1020301.Models.Catalog.ProductSearchInput
+
+@{
+    ViewBag.Title = "Quản lý mặt hàng";
+}
+
+@section PageToolBar {
+    <a href="~/Product/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung
+    </a>
+}
+
+<div class="card card-primary card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-search me-2"></i>
+            Tìm kiếm mặt hàng
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <form id="formSearch" action="~/Product/Search" method="get">
+            <input type="hidden" name="Page" value="@Model.Page" />
+            <input type="hidden" name="PageSize" value="@Model.PageSize" />
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Loại hàng</label>
+                    <select class="form-select"
+                            asp-for="CategoryID"
+                            asp-items="ViewBag.Categories">
+                        <option value="0">-- Tất cả mặt hàng --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Nhà cung cấp</label>
+                    <select class="form-select"
+                            asp-for="SupplierID"
+                            asp-items="ViewBag.Suppliers">
+                        <option value="0">-- Tất cả nhà cung cấp --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Giá từ</label>
+                    <input asp-for="MinPrice"
+                           class="form-control money-input"
+                           placeholder="Từ" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Giá đến</label>
+                    <input asp-for="MaxPrice"
+                           class="form-control money-input"
+                           placeholder="Đến" />
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Tên mặt hàng</label>
+                    <input asp-for="SearchValue"
+                           class="form-control"
+                           placeholder="Nhập tên mặt hàng cần tìm..."
+                           autofocus />
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12 text-end">
+                    <button class="btn btn-outline-secondary me-2" type="button" onclick="resetSearch()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Làm mới
+                    </button>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search me-1"></i>
+                        Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="searchResult"></div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("formSearch");
+
+            doSearch(@Model.Page);
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                doSearch(1);
+            });
+
+            form.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    doSearch(1);
+                }
+            });
+        });
+
+        function resetSearch() {
+            document.getElementById("CategoryID").value = "0";
+            document.getElementById("SupplierID").value = "0";
+            document.getElementById("MinPrice").value = "";
+            document.getElementById("MaxPrice").value = "";
+            document.getElementById("SearchValue").value = "";
+            doSearch(1);
+        }
+
+        function doSearch(page) {
+            const form = document.getElementById("formSearch");
+            const formData = new FormData(form);
+            formData.set("Page", page);
+
+            const params = new URLSearchParams();
+            for (const pair of formData.entries()) {
+                params.append(pair[0], pair[1] ?? "");
+            }
+
+            fetch(form.action + "?" + params.toString(), {
+                method: "GET"
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Không thể tải danh sách mặt hàng");
+                }
+                return response.text();
+            })
+            .then(html => {
+                document.getElementById("searchResult").innerHTML = html;
+            })
+            .catch(error => {
+                console.error(error);
+                document.getElementById("searchResult").innerHTML =
+                    '<div class="alert alert-danger mb-0">Không thể tải danh sách mặt hàng</div>';
+            });
+        }
+    </script>
+}

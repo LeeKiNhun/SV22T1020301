@@ -1,0 +1,65 @@
+﻿@model SV22T1020301.Models.Common.PagedResult<SV22T1020301.Models.Sales.OrderViewInfo>
+@using SV22T1020301.Models.Sales
+
+@{
+    
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-checkout.css" />
+}
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0">Đơn hàng của tôi</h2>
+        <a href="~/" class="btn btn-outline-secondary">
+            <i class="bi bi-house-door me-1"></i>Về trang chủ
+        </a>
+    </div>
+
+    @if (Model.DataItems == null || !Model.DataItems.Any())
+    {
+        <div class="empty-box">
+            Bạn chưa có đơn hàng nào.
+        </div>
+    }
+    else
+    {
+        <div class="order-list-card">
+            <div class="order-table-wrap">
+                <table class="table order-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Địa chỉ giao</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.DataItems)
+                        {
+                            <tr>
+                                <td class="order-code">#@item.OrderID</td>
+                                <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="order-address">@item.DeliveryAddress, @item.DeliveryProvince</td>
+                                <td>
+                                    <span class="order-status-badge status-@item.Status.ToString().ToLower()">
+                                        @item.Status.GetDescription()
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <a class="btn btn-sm btn-outline-primary order-detail-btn"
+                                           asp-controller="Order"
+                                           asp-action="Tracking"
+                                           asp-route-id="@item.OrderID">
+                                        Xem chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

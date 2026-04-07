@@ -1,0 +1,179 @@
+﻿@model SV22T1020301.Models.Sales.OrderViewInfo
+@using SV22T1020301.Models.Sales
+
+@{
+    var details = ViewBag.OrderDetails as List<OrderDetailViewInfo> ?? new List<OrderDetailViewInfo>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-checkout.css" />
+}
+
+<div class="container py-4">
+    <div class="tracking-page-header">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <h2 class="fw-bold mb-0">Theo dõi đơn hàng #@Model.OrderID</h2>
+            <a asp-controller="Order" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="tracking-layout">
+        <!-- BÊN TRÁI: CHI TIẾT SẢN PHẨM -->
+        <div class="tracking-left">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="tracking-section-title">Chi tiết sản phẩm</h5>
+
+                    @if (!details.Any())
+                    {
+                        <div class="empty-box">
+                            Không có dữ liệu chi tiết đơn hàng.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive tracking-product-table-wrap">
+                            <table class="table tracking-product-table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in details)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="tracking-product-cell">
+                                                    <img src="@(string.IsNullOrWhiteSpace(item.Photo) ? Url.Content("~/images/products/default.jpg") : Url.Content("~/images/products/" + item.Photo))"
+                                                         class="product-thumb"
+                                                         alt="@item.ProductName"
+                                                         onerror="this.onerror=null;this.src='@Url.Content("~/images/products/default.jpg")';" />
+                                                    <div>
+                                                        <div class="tracking-product-name">@item.ProductName</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-end">@item.SalePrice.ToString("N0") đ</td>
+                                            <td class="text-end fw-bold">@((item.Quantity * item.SalePrice).ToString("N0")) đ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Tổng cộng</th>
+                                        <th class="text-end order-total-highlight">
+                                            @details.Sum(x => x.Quantity * x.SalePrice).ToString("N0") đ
+                                        </th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- BÊN PHẢI: THÔNG TIN ĐƠN HÀNG -->
+        <div class="tracking-right">
+            <div class="card border-0 shadow-sm rounded-4 tracking-sticky-card">
+                <div class="card-body p-4">
+                    <h5 class="tracking-section-title">Thông tin đơn hàng</h5>
+
+                    <div class="tracking-info-list">
+                        <div class="tracking-info-item">
+                            <div class="info-label">Ngày đặt</div>
+                            <div class="info-value">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+
+                        <div class="tracking-info-item">
+                            <div class="info-label">Trạng thái</div>
+                            <div class="info-value">
+                                <span class="order-status-badge status-@Model.Status.ToString().ToLower()">
+                                    @Model.Status.GetDescription()
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="tracking-info-item">
+                            <div class="info-label">Người nhận</div>
+                            <div class="info-value">@Model.CustomerName</div>
+                        </div>
+
+                        <div class="tracking-info-item">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">@Model.CustomerEmail</div>
+                        </div>
+
+                        <div class="tracking-info-item">
+                            <div class="info-label">Điện thoại</div>
+                            <div class="info-value">@Model.CustomerPhone</div>
+                        </div>
+
+                        <div class="tracking-info-item">
+                            <div class="info-label">Giao đến</div>
+                            <div class="info-value">@Model.DeliveryAddress, @Model.DeliveryProvince</div>
+                        </div>
+                    </div>
+
+                    <hr class="tracking-divider" />
+
+                    <h6 class="tracking-subtitle">Tiến trình xử lý</h6>
+
+                    <div class="tracking-timeline-vertical">
+                        <div class="timeline-item">
+                            <div class="timeline-dot active"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Tạo đơn</div>
+                                <div class="timeline-time">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot @(Model.AcceptTime.HasValue ? "active" : "")"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Duyệt đơn</div>
+                                <div class="timeline-time">@(Model.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "--")</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot @(Model.ShippedTime.HasValue ? "active" : "")"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Bắt đầu giao</div>
+                                <div class="timeline-time">@(Model.ShippedTime?.ToString("dd/MM/yyyy HH:mm") ?? "--")</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot @(Model.FinishedTime.HasValue ? "active" : "")"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Hoàn tất / kết thúc</div>
+                                <div class="timeline-time">@(Model.FinishedTime?.ToString("dd/MM/yyyy HH:mm") ?? "--")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.Status == OrderStatusEnum.New || Model.Status == OrderStatusEnum.Accepted)
+                    {
+                        <div class="mt-4">
+                            <form asp-action="Cancel" asp-route-id="@Model.OrderID" method="post"
+                                  onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này không?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-x-circle me-1"></i>Hủy đơn hàng
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
